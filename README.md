@@ -17,7 +17,6 @@ Exportação em Lote: Geração simultânea de DIEx, Notas para BAR e Ordens de 
 
 Integração com Google Drive: Upload automático dos documentos gerados para pastas específicas na nuvem.
 
-Painel Administrativo: Acompanhamento e gestão das solicitações de documentos geradas pelos usuários.
 
 🛠️ Tecnologias Utilizadas
 Backend:
@@ -48,7 +47,7 @@ sistema_de_criacao_de_documentos/
 │   └── *.html              # Interfaces dos módulos (vistoria, movimentacao, cursos, etc.)
 ├── uploads/                # Diretório de armazenamento local temporário dos documentos gerados
 ├── database.json           # Banco de dados local em JSON para registro de solicitações
-├── server.js               # Ponto de entrada do backend (API e rotas)
+├── index.js                # Ponto de entrada do backend (API e rotas)
 ├── package.json            # Dependências e scripts do projeto
 └── README.md
 
@@ -67,7 +66,7 @@ npm install
 Inicie o servidor de desenvolvimento:
 
 Bash
-node server.js
+npm start
 Acesse a aplicação:
 Abra o navegador e acesse http://localhost:3000.
 
@@ -80,3 +79,23 @@ Isolamento de Módulos: O uso de ES6 Modules (type="module") garante que o escop
 
 ✒️ Autoria
 Desenvolvido por Diego Carneiro Gonçalo.
+
+
+## Executar localmente
+
+```bash
+npm install
+# exporte as variáveis de .env.example no terminal e então:
+npm start        # http://localhost:3000
+```
+
+## Hospedar na Vercel
+
+1. Envie o projeto para um repositório (GitHub/GitLab) e importe-o na Vercel. Framework: **Other**; sem comando de build.
+2. Em *Settings > Environment Variables*, cadastre `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN` e `PARENT_FOLDER_ID`.
+3. Faça o deploy. O `vercel.json` já direciona `/api/*` para `api/index.js` e serve a pasta `public` como site.
+
+Observações:
+- A Vercel limita o corpo de cada requisição a ~4,5 MB. Cada documento enviado pode ter até 4 MB.
+- No Drive, cada militar tem uma pasta com um sufixo de 4 caracteres derivado do CPF (`Movimentacao_NOME [a1b2]`), e reenviar um documento com o mesmo nome o atualiza (o Drive guarda o histórico de versões) em vez de duplicá-lo.
+- O limite de requisições por IP é em memória e vale por instância; em produção, use também as proteções da Vercel se necessário.

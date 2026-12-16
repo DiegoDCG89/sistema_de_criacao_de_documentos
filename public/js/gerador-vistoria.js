@@ -1,3 +1,4 @@
+import { enviarAoDrive, baixarArquivo } from './utils.js';
 // =========================================================================
 // SisDoc - Termo de Vistoria de PNR (ocupação / desocupação)
 // Gera o .docx no navegador (Docxtemplater), baixa uma cópia e envia ao Drive
@@ -11,6 +12,8 @@ const itensPorComodo = {
     'Chaves', 'Varandas - Piso', 'Varandas - Teto', 'OBS'],
   'Sala': ['Paredes', 'Janelas', 'Portas', 'Globos', 'Plafonier/Bocal', 'Lâmpadas', 'Tomadas', 'Interruptores',
     'Fechaduras', 'Chaves', 'Tela mosquiteiro', 'Teto', 'Piso', 'Rodapé', 'Pintura', 'Grade', 'OBS'],
+  'Quarto': ['Paredes', 'Janelas', 'Portas', 'Globos', 'Plafonier/Bocal', 'Lâmpadas', 'Guarda-roupa', 'Tomadas',
+    'Interruptores', 'Fechaduras', 'Chaves', 'Tela mosquiteiro', 'Teto', 'Piso', 'Rodapé', 'Pintura', 'Grade', 'OBS'],
   'Banheiro': ['Armário c/ espelho', 'Lavatório/gabinete', 'Vaso sanitário', 'Ducha higiênica', 'Porta-toalha',
     'Porta-papel', 'Saboneteiras', 'Registros', 'Torneiras', 'Banheira', 'Chuveiro', 'Paredes (azulejos)', 'Janelas',
     'Tela mosquiteiro', 'Portas', 'Fechadura', 'Chaves', 'Ralos', 'Pia', 'Bidê', 'Piso', 'Globos', 'Plafonier/Bocal',
@@ -254,16 +257,6 @@ function coletarComodos() {
 }
 
 // ---------------- Envio e Geração ----------------
-function baixarLocal(doc) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(doc.blob);
-  link.download = doc.nome;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-}
-
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   limparMensagem();
@@ -303,36 +296,17 @@ form.addEventListener('submit', async (e) => {
       nome: nomeArquivoDoc('TERMO_VISTORIA', tipo, payload.POSTO_GRAD, payload.NOME_COMPLETO),
       blob: await renderizarDocx(template, payload)
     };
-    baixarLocal(docGerado);
 
     btnEnviar.textContent = 'Enviando para o Drive...';
     const pasta = `Vistoria_${nomeSeguro(payload.NOME_COMPLETO)}`;
-    const res = await fetch(`/api/upload?filename=${encodeURIComponent(docGerado.nome)}&folder=${encodeURIComponent(pasta)}`,
-      { method: 'POST', body: docGerado.blob });
-    if (!res.ok) throw Object.assign(new Error('Falha no upload para o Google Drive.'), { aposGerar: true });
-
-    // Protocolo interno
-    try {
-      await fetch('/api/solicitacoes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: 'VIS-' + Date.now().toString().slice(-6),
-          dataCriacao: new Date().toLocaleDateString('pt-BR'),
-          modalidade: `Termo de Vistoria de PNR (${payload.TIPO_VISTORIA})`,
-          posto: payload.POSTO_GRAD,
-          nomeCompleto: payload.NOME_COMPLETO
-        })
-      });
-    } catch { console.warn('Protocolo local falhou, mas o upload foi concluído.'); }
+    await enviarAoDrive([docGerado], pasta, `${payload.NOME_COMPLETO}|${payload.ENDERECO_PNR}`);
+    baixarArquivo(docGerado);
 
     mostrarMensagem('Termo gerado, baixado e salvo no Drive com sucesso!', 'sucesso');
   } catch (err) {
     console.error('Erro ao gerar o termo:', err);
     mostrarMensagem(
-      docGerado
-        ? `O termo foi baixado no seu computador, mas não foi salvo no Drive: ${err.message}`
-        : `Não foi possível gerar o termo. ${err.message}`,
+      `Não foi possível concluir o termo. ${err.message}`,
       'erro');
   } finally {
     btnEnviar.disabled = false;

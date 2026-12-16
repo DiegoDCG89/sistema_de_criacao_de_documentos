@@ -1,57 +1,11 @@
+import { adicionarLinhaDependente, baixarArquivo, coletarDependentes, dataAtualMilitar, enviarAoDrive, formatarDataMilitar, gerarAvisoPdf, mascaraCPF, mascaraData, mascaraIdt, mascaraPrecCP, mascaraTelefone, mesAnoAtualMilitar, nomeArquivoDoc, nomeSeguro, renderizarDocx } from './utils.js';
 // =========================================================================
 // SisDoc - Gerador de Bagagem na Mesma Sede (PNR)
-// Gera 4 documentos via Docxtemplater:
-//   diex_sped_bagagem, diex_bagagem, nota_bar_bagagem, ord_pagto_bagagem
+// Gera 3 documentos via Docxtemplater:
+//   diex_sped_bagagem, nota_bar_bagagem, ord_pagto_bagagem
 // =========================================================================
-import {
-  mascaraCPF, mascaraIdt, mascaraPrecCP, mascaraTelefone, mascaraData,
-  nomeArquivoDoc, nomeSeguro, formatarDataMilitar, dataAtualMilitar, mesAnoAtualMilitar, renderizarDocx
-} from './utils.js';
 
 let dadosUltimoEnvio = null;
-
-function adicionarLinhaDependente() {
-  const listaDep = document.getElementById('lista-dependentes');
-  if (!listaDep) return;
-  const divLinha = document.createElement('div');
-  divLinha.className = 'grid grid-cols-1 sm:grid-cols-5 gap-3 p-3 bg-stone-50 rounded-lg border border-stone-200 relative item-dependente items-end';
-  divLinha.innerHTML = `
-    <div class="sm:col-span-3">
-      <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nome Completo *</label>
-      <input type="text" class="dep-nome w-full border border-stone-300 rounded px-2 py-1.5 text-xs uppercase" required>
-    </div>
-    <div class="sm:col-span-2 flex items-end gap-2">
-      <div class="flex-grow">
-        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Grau de Parentesco *</label>
-        <select class="dep-parentesco w-full border border-stone-300 rounded px-2 py-1.5 text-xs bg-white" required>
-          <option value="">Selecione...</option>
-          <option value="Esposa / Cônjuge">Esposa / Cônjuge</option>
-          <option value="Companheira(o)">Companheira(o)</option>
-          <option value="Filho(a)">Filho(a)</option>
-          <option value="Enteado(a)">Enteado(a)</option>
-          <option value="Pai / Mãe">Pai / Mãe</option>
-          <option value="Menor sob Guarda">Menor sob Guarda</option>
-          <option value="Outro">Outro</option>
-        </select>
-      </div>
-      <button type="button" class="btn-remover-dep px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded border text-xs">✕</button>
-    </div>
-  `;
-  divLinha.querySelector('.btn-remover-dep').addEventListener('click', () => divLinha.remove());
-  listaDep.appendChild(divLinha);
-}
-
-function coletarDependentes() {
-  const radioSim = document.getElementById('opt_dep_sim');
-  if (!radioSim || !radioSim.checked) return [];
-  const dependentes = [];
-  document.querySelectorAll('.item-dependente').forEach((el) => {
-    const nome = el.querySelector('.dep-nome')?.value.trim().toUpperCase() || '';
-    const parentesco = el.querySelector('.dep-parentesco')?.value.trim() || '';
-    if (nome && parentesco) dependentes.push({ NOME: nome, PARENTESCO: parentesco });
-  });
-  return dependentes;
-}
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-add-dep')?.addEventListener('click', adicionarLinhaDependente);
@@ -108,49 +62,18 @@ async function processarEnvioBagagem(e) {
     const pastaDestinoDrive = `Bagagem_${nomeSeguro(payload.NOME_COMPLETO)}`;
     const nomeDoc = (tipo) => nomeArquivoDoc(tipo, 'BAGAGEM', payload.POSTO_GRAD, payload.NOME_COMPLETO);
 
-    // Os 4 documentos de Bagagem (todos via Docxtemplater)
+    // Os 3 documentos de Bagagem (todos via Docxtemplater)
     const documentos = [
       { nome: nomeDoc('DIEX_SPED'), blob: await renderizarDocx('/templates/diex_sped_bagagem.docx', payload) },
-      { nome: nomeDoc('DIEX'),      blob: await renderizarDocx('/templates/diex_bagagem.docx', payload) },
       { nome: nomeDoc('NOTA_BAR'),  blob: await renderizarDocx('/templates/nota_bar_bagagem.docx', payload) },
-      { nome: nomeDoc('ORD_PAGTO'), blob: await renderizarDocx('/templates/ord_pagto_bagagem.docx', payload) }
+      { nome: nomeDoc('ORD_PAGTO'), blob: await renderizarDocx('/templates/ord_pagto_bagagem.docx', payload) },
+      gerarAvisoPdf({ titulo: 'Transporte de Bagagem na Mesma Sede', posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO,
+        nome: nomeDoc('AVISO_CONCLUSAO').replace(/\.docx$/, '.pdf') })
     ];
 
-    // Baixa o DIEx (versão para assinatura) localmente
-    const diexImpresso = documentos[1];
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(diexImpresso.blob);
-    link.download = diexImpresso.nome;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
-
     btnSubmit.innerHTML = `<span class="animate-pulse">Enviando para o Drive...</span>`;
-
-    // Upload sequencial
-    for (const doc of documentos) {
-      const res = await fetch(`/api/upload?filename=${encodeURIComponent(doc.nome)}&folder=${encodeURIComponent(pastaDestinoDrive)}`, { method: 'POST', body: doc.blob });
-      if (!res.ok) throw new Error(`Falha no upload do arquivo ${doc.nome}`);
-    }
-
-    // Protocolo interno (mesmo padrão dos demais fluxos)
-    try {
-      await fetch('/api/solicitacoes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: 'BAG-' + Date.now().toString().slice(-6),
-          dataCriacao: new Date().toLocaleDateString('pt-BR'),
-          modalidade: 'Bagagem na Mesma Sede',
-          posto: payload.POSTO_GRAD,
-          nomeCompleto: payload.NOME_COMPLETO,
-          cpf: payload.CPF
-        })
-      });
-    } catch (eProtocolo) {
-      console.warn('Aviso: protocolo local falhou, mas upload foi concluído.');
-    }
+    await enviarAoDrive(documentos, pastaDestinoDrive, payload.CPF);
+    baixarArquivo(documentos[0]);
 
     dadosUltimoEnvio = { posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO };
 
@@ -184,7 +107,7 @@ function baixarPDFChecklist() {
   doc.setFontSize(11);
   doc.text('MINISTÉRIO DA DEFESA', 105, 20, { align: 'center' });
   doc.text('EXÉRCITO BRASILEIRO', 105, 26, { align: 'center' });
-  doc.text('5º BATALHÃO DE INFANTARIA LEVE', 105, 32, { align: 'center' });
+  doc.text('5º BATALHÃO DE INFANTARIA AEROMÓVEL', 105, 32, { align: 'center' });
   doc.setDrawColor(75, 83, 32);
   doc.setLineWidth(0.5);
   doc.line(20, 38, 190, 38);

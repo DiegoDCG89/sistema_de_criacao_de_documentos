@@ -1,38 +1,7 @@
+import { adicionarLinhaDependente, baixarArquivo, coletarDependentes, dataAtualMilitar, enviarAoDrive, formatarDataMilitar, gerarAvisoPdf, mascaraCPF, mascaraIdt, mascaraPrecCP, mascaraTelefone, mesAnoAtualMilitar, nomeArquivoDoc, renderizarDocx } from './utils.js';
 // =========================================================================
 // SisDoc - Gerador de Cursos e Estágios (Normal e Complemento)
 // =========================================================================
-import { mascaraCPF, mascaraIdt, mascaraPrecCP, mascaraTelefone, nomeArquivoDoc, formatarDataMilitar, dataAtualMilitar, mesAnoAtualMilitar } from './utils.js';
-
-function adicionarLinhaDependente() {
-  const listaDep = document.getElementById('lista-dependentes');
-  if (!listaDep) return;
-  const divLinha = document.createElement('div');
-  divLinha.className = 'grid grid-cols-1 sm:grid-cols-5 gap-3 p-3 bg-stone-50 rounded-lg border border-stone-200 relative item-dependente items-end';
-  divLinha.innerHTML = `
-    <div class="sm:col-span-3">
-      <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nome Completo *</label>
-      <input type="text" class="dep-nome w-full border border-stone-300 rounded px-2 py-1.5 text-xs uppercase" required>
-    </div>
-    <div class="sm:col-span-2 flex items-end gap-2">
-      <div class="flex-grow">
-        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Grau de Parentesco *</label>
-        <select class="dep-parentesco w-full border border-stone-300 rounded px-2 py-1.5 text-xs bg-white" required>
-          <option value="">Selecione...</option>
-          <option value="Esposa / Cônjuge">Esposa</option>
-          <option value="Companheira(o)">Companheira(o)</option>
-          <option value="Filho(a)">Filho(a)</option>
-          <option value="Enteado(a)">Enteado(a)</option>
-          <option value="Pai / Mãe">Pai / Mãe</option>
-          <option value="Menor sob Guarda">Menor sob Guarda</option>
-          <option value="Outro">Outro</option>
-        </select>
-      </div>
-      <button type="button" class="btn-remover-dep px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded border text-xs">✕</button>
-    </div>
-  `;
-  divLinha.querySelector('.btn-remover-dep').addEventListener('click', () => divLinha.remove());
-  listaDep.appendChild(divLinha);
-}
 
 document.addEventListener('DOMContentLoaded', () => {
   const btnAddDep = document.getElementById('btn-add-dep');
@@ -49,28 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const campoTelefone = document.getElementById('telefone');
   if (campoTelefone) campoTelefone.addEventListener('input', e => e.target.value = mascaraTelefone(e.target.value));
 });
-
-function coletarDependentes() {
-  const radioSim = document.getElementById('opt_dep_sim');
-  if (!radioSim || !radioSim.checked) return [];
-  const dependentes = [];
-  document.querySelectorAll('.item-dependente').forEach((el) => {
-    const nome = el.querySelector('.dep-nome')?.value.trim().toUpperCase() || '';
-    const parentesco = el.querySelector('.dep-parentesco')?.value.trim() || '';
-    if (nome && parentesco) dependentes.push({ NOME: nome, PARENTESCO: parentesco });
-  });
-  return dependentes;
-}
-
-async function renderizarDocx(caminhoTemplate, dadosPayload) {
-  const res = await fetch(caminhoTemplate);
-  if (!res.ok) throw new Error(`Template não encontrado: ${caminhoTemplate}`);
-  const buffer = await res.arrayBuffer();
-  const zip = new window.PizZip(buffer);
-  const doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true, nullGetter: () => '' });
-  doc.render(dadosPayload);
-  return doc.getZip().generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-}
 
 async function processarEnvioCursos(e) {
   e.preventDefault();
@@ -118,45 +65,16 @@ async function processarEnvioCursos(e) {
     const blobDiex = await renderizarDocx(tplDiex, payload);
     const nomeArquivoDiex = nomeDoc('DIEX');
     
-    // Baixa o DIEx localmente
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blobDiex);
-    link.download = nomeArquivoDiex;
-    link.click();
-
-    const blobBar = await renderizarDocx(tplBar, payload);
-    const blobOrdPagto = await renderizarDocx(tplOrd, payload);
-
     btnSubmit.innerHTML = `<span class="animate-pulse">Enviando para o Drive...</span>`;
-
-    const enviarParaDrive = async (blob, nome) => {
-      const res = await fetch(`/api/upload?filename=${encodeURIComponent(nome)}&folder=${encodeURIComponent(pastaDestinoDrive)}`, { method: 'POST', body: blob });
-      if (!res.ok) throw new Error(`Falha no upload do arquivo ${nome}`);
-      return await res.json();
-    };
-
-    // Upload Sequencial
-    await enviarParaDrive(blobDiex, nomeArquivoDiex);
-    await enviarParaDrive(blobBar, nomeDoc('NOTA_BAR'));
-    await enviarParaDrive(blobOrdPagto, nomeDoc('ORD_PAGTO'));
-
-    // Protocolo interno (mesmo padrão usado em Bagagem e Complemento)
-    try {
-      await fetch('/api/solicitacoes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: 'CUR-' + Date.now().toString().slice(-6),
-          dataCriacao: new Date().toLocaleDateString('pt-BR'),
-          modalidade: isComplemento ? 'Curso (Complemento)' : 'Curso',
-          posto: payload.POSTO_GRAD,
-          nomeCompleto: payload.NOME_COMPLETO,
-          cpf: payload.CPF
-        })
-      });
-    } catch (eProtocolo) {
-      console.warn('Aviso: protocolo local falhou, mas upload foi concluído.');
-    }
+    const documentos = [
+      { nome: nomeArquivoDiex, blob: blobDiex },
+      { nome: nomeDoc('NOTA_BAR'), blob: await renderizarDocx(tplBar, payload) },
+      { nome: nomeDoc('ORD_PAGTO'), blob: await renderizarDocx(tplOrd, payload) },
+      gerarAvisoPdf({ titulo: 'Opção de Curso/Estágio', posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO,
+        nome: nomeDoc('AVISO_CONCLUSAO').replace(/\.docx$/, '.pdf') })
+    ];
+    await enviarAoDrive(documentos, pastaDestinoDrive, payload.CPF);
+    baixarArquivo(documentos[0]);
 
     const modalSucesso = document.getElementById('modal-sucesso');
     if (modalSucesso) {

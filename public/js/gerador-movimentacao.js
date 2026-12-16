@@ -1,87 +1,16 @@
+import { adicionarLinhaDependente, baixarArquivo, coletarDependentes, dataAtualMilitar, enviarAoDrive, formatarDataMilitar, gerarAvisoPdf, nomeArquivoDoc, renderizarDocx } from './utils.js';
 // =========================================================================
 // SisDoc - Gerador de Movimentação (Normal e Complemento)
 // =========================================================================
-import { nomeArquivoDoc, formatarDataMilitar, dataAtualMilitar } from './utils.js';
-
-function adicionarLinhaDependenteMov() {
-  const listaDep = document.getElementById('lista-dependentes');
-  if (!listaDep) return;
-  const divLinha = document.createElement('div');
-  divLinha.className = 'grid grid-cols-1 sm:grid-cols-5 gap-3 p-3 bg-stone-50 rounded-lg border border-stone-200 relative item-dependente items-end';
-  divLinha.innerHTML = `
-    <div class="sm:col-span-3">
-      <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nome Completo *</label>
-      <input type="text" class="dep-nome w-full border border-stone-300 rounded px-2 py-1.5 text-xs uppercase" required>
-    </div>
-    <div class="sm:col-span-2 flex items-end gap-2">
-      <div class="flex-grow">
-        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Grau de Parentesco *</label>
-        <select class="dep-parentesco w-full border border-stone-300 rounded px-2 py-1.5 text-xs bg-white" required>
-          <option value="">Selecione...</option>
-          <option value="Esposa / Cônjuge">Esposa / Cônjuge</option>
-          <option value="Companheira(o)">Companheira(o)</option>
-          <option value="Filho(a)">Filho(a)</option>
-          <option value="Enteado(a)">Enteado(a)</option>
-          <option value="Pai / Mãe">Pai / Mãe</option>
-          <option value="Menor sob Guarda">Menor sob Guarda</option>
-          <option value="Outro">Outro</option>
-        </select>
-      </div>
-      <button type="button" class="btn-remover-dep px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded border text-xs">✕</button>
-    </div>
-  `;
-  divLinha.querySelector('.btn-remover-dep').addEventListener('click', () => divLinha.remove());
-  listaDep.appendChild(divLinha);
-}
 
 document.addEventListener('DOMContentLoaded', () => {
   const btnAddDep = document.getElementById('btn-add-dep');
-  if (btnAddDep) btnAddDep.addEventListener('click', adicionarLinhaDependenteMov);
+  if (btnAddDep) btnAddDep.addEventListener('click', adicionarLinhaDependente);
   const form = document.getElementById('form-movimentacao');
   if (form) form.addEventListener('submit', processarEnvioMovimentacao);
 });
 
-function coletarDependentesMov() {
-  const radioSim = document.getElementById('opt_dep_sim');
-  if (!radioSim || !radioSim.checked) return [];
-  const dependentes = [];
-  document.querySelectorAll('.item-dependente').forEach((el) => {
-    const nome = el.querySelector('.dep-nome')?.value.trim().toUpperCase() || '';
-    const parentesco = el.querySelector('.dep-parentesco')?.value.trim() || '';
-    if (nome && parentesco) dependentes.push({ NOME: nome, PARENTESCO: parentesco });
-  });
-  return dependentes;
-}
-
 // Renderizador com tratamento de erro nativo do Docxtemplater
-async function renderizarDocx(caminhoTemplate, dadosPayload) {
-  const res = await fetch(caminhoTemplate);
-  if (!res.ok) throw new Error(`Template não encontrado na pasta: ${caminhoTemplate}`);
-  
-  const buffer = await res.arrayBuffer();
-  let zip;
-  try {
-    zip = new window.PizZip(buffer);
-  } catch (errZip) {
-    throw new Error(`O arquivo ${caminhoTemplate} parece corrompido ou não é um .docx válido.`);
-  }
-
-  let doc;
-  try {
-    doc = new window.docxtemplater(zip, { paragraphLoop: true, linebreaks: true, nullGetter: () => '' });
-    doc.render(dadosPayload);
-  } catch (errRender) {
-    // Trata erros de tag mal formatada no Word (MultiError)
-    if (errRender.properties && errRender.properties.errors) {
-      const msgs = errRender.properties.errors.map(e => e.properties?.explanation || e.message).join(' | ');
-      throw new Error(`Erro dentro do arquivo ${caminhoTemplate}: ${msgs}`);
-    }
-    throw errRender;
-  }
-  
-  return doc.getZip().generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-}
-
 async function processarEnvioMovimentacao(e) {
   e.preventDefault();
   const btnSubmit = document.getElementById('btn-submit');
@@ -98,7 +27,7 @@ async function processarEnvioMovimentacao(e) {
     const isComplemento = isChecked('chk_is_complemento');
     const possuiDep = isChecked('opt_dep_sim');
     const dependentesAcompanham = isChecked('opt_acomp_sim');
-    const dependentes = possuiDep ? coletarDependentesMov() : [];
+    const dependentes = possuiDep ? coletarDependentes() : [];
 
     const optAuto = isChecked('chk_auto');
     const optMoto = isChecked('chk_moto');
@@ -113,7 +42,7 @@ async function processarEnvioMovimentacao(e) {
       TELEFONE: getVal('telefone'),
       
       OM_DESTINO: getVal('omDestino').toUpperCase(),
-      OM_ORIGEM: '5º BIL',
+      OM_ORIGEM: '5º BIAmv',
       GUARNICAO: getVal('guarnicao').toUpperCase(),
       ADT_DCEM: getVal('adtDcem'),
       CIDADE_RESIDE: getVal('cidadeReside').toUpperCase(),
@@ -139,6 +68,8 @@ async function processarEnvioMovimentacao(e) {
       DEPENDENTES: dependentes,
 
       TEM_VEICULO: Boolean(optAuto || optMoto),
+      TEM_AUTO: Boolean(optAuto),
+      TEM_MOTO: Boolean(optMoto),
       AUTO_MODELO: optAuto ? getVal('auto_modelo') : '-', AUTO_COR: optAuto ? getVal('auto_cor') : '-',
       AUTO_PLACA: optAuto ? getVal('auto_placa') : '-', AUTO_ANO: optAuto ? getVal('auto_ano') : '-',
       MOTO_MODELO: optMoto ? getVal('moto_modelo') : '-', MOTO_COR: optMoto ? getVal('moto_cor') : '-',
@@ -160,52 +91,16 @@ async function processarEnvioMovimentacao(e) {
     const blobDiex = await renderizarDocx(tplDiex, payload);
     const nomeArquivoDiex = nomeDoc('DIEX');
     
-    // Força o Download
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blobDiex);
-    link.download = nomeArquivoDiex;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
-
-    const blobBar = await renderizarDocx(tplBar, payload);
-    const blobOrdPagto = await renderizarDocx(tplOrd, payload);
-
     btnSubmit.innerHTML = `<span class="animate-pulse">Enviando para o Drive...</span>`;
-    
-    const enviarParaDrive = async (blob, nome) => {
-      const resposta = await fetch(`/api/upload?filename=${encodeURIComponent(nome)}&folder=${encodeURIComponent(pastaDestinoDrive)}`, { 
-        method: 'POST', 
-        body: blob 
-      });
-      if(!resposta.ok) {
-        console.warn(`Erro no drive para o arquivo ${nome}`);
-      }
-    };
-
-    // Upload Sequencial
-    await enviarParaDrive(blobDiex, nomeArquivoDiex);
-    await enviarParaDrive(blobBar, nomeDoc('NOTA_BAR'));
-    await enviarParaDrive(blobOrdPagto, nomeDoc('ORD_PAGTO'));
-
-    // Protocolo interno (mesmo padrão usado em Bagagem e Complemento)
-    try {
-      await fetch('/api/solicitacoes', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: 'MOV-' + Date.now().toString().slice(-6),
-          dataCriacao: new Date().toLocaleDateString('pt-BR'),
-          modalidade: isComplemento ? 'Movimentação (Complemento)' : 'Movimentação',
-          posto: payload.POSTO_GRAD,
-          nomeCompleto: payload.NOME_COMPLETO,
-          cpf: payload.CPF
-        })
-      });
-    } catch (eProtocolo) {
-      console.warn('Aviso: protocolo local falhou, mas upload foi concluído.');
-    }
+    const documentos = [
+      { nome: nomeArquivoDiex, blob: blobDiex },
+      { nome: nomeDoc('NOTA_BAR'), blob: await renderizarDocx(tplBar, payload) },
+      { nome: nomeDoc('ORD_PAGTO'), blob: await renderizarDocx(tplOrd, payload) },
+      gerarAvisoPdf({ titulo: 'Movimentação', posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO,
+        nome: nomeDoc('AVISO_CONCLUSAO').replace(/\.docx$/, '.pdf') })
+    ];
+    await enviarAoDrive(documentos, pastaDestinoDrive, payload.CPF);
+    baixarArquivo(documentos[0]);
 
     // Modal de confirmação
     const modalSucesso = document.getElementById('modal-sucesso');

@@ -142,3 +142,122 @@ export async function renderizarDocx(caminhoTemplate, dadosPayload) {
   }
   return doc.getZip().generate({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
+
+const paraBase64 = blob => new Promise((ok, erro) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1]);
+  r.onerror = () => erro(new Error('Falha ao ler o arquivo.'));
+  r.readAsDataURL(blob);
+});
+
+/**
+ * Envia todos os documentos ao Drive. Só retorna se TODOS forem confirmados.
+ * `chave` (CPF) identifica o militar: o servidor a usa para que homônimos não dividam a pasta.
+ * Arquivo com o mesmo nome na pasta é atualizado, não duplicado.
+ */
+export async function enviarAoDrive(documentos, pasta, chave = '') {
+  for (const { nome, blob } of documentos) {
+    let res;
+    try {
+      res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: nome, folder: pasta, chave, data: await paraBase64(blob) })
+      });
+    } catch (e) {
+      throw new Error(`Sem conexão com o servidor ao enviar ${nome} (${e.message}).`);
+    }
+    if (!res.ok) {
+      const motivo = (await res.json().catch(() => ({}))).error || `HTTP ${res.status}`;
+      throw new Error(`O Google Drive não confirmou o arquivo ${nome}: ${motivo}`);
+    }
+  }
+}
+
+/** Baixa o documento no computador do usuário. */
+export function baixarArquivo({ nome, blob }) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+/**
+ * Gera o PDF do aviso de conclusão (o mesmo conteúdo do modal) para ser salvo no Drive.
+ * Lê a lista de anexos diretamente do #modal-sucesso da página.
+ */
+export function gerarAvisoPdf({ titulo, posto, nomeCompleto, nome }) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
+  doc.text('SOLICITAÇÃO GERADA', 105, 22, { align: 'center' });
+  doc.setFontSize(11);
+  doc.text(titulo.toUpperCase(), 105, 30, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Militar: ${posto} ${nomeCompleto}`, 20, 44);
+  doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 20, 51);
+  doc.text('Os documentos foram gerados e enviados para o servidor.', 20, 62);
+
+  doc.setFont('helvetica', 'bold'); doc.setTextColor(185, 28, 28);
+  doc.text('O MILITAR DEVERÁ COMPARECER À DIVISÃO ADMINISTRATIVA', 105, 76, { align: 'center' });
+  doc.text('PARA ASSINATURA E ENTREGA DE DOCUMENTOS', 105, 82, { align: 'center' });
+  doc.setTextColor(0, 0, 0);
+  doc.text('DOCUMENTOS NECESSÁRIOS:', 20, 96);
+  doc.setFont('helvetica', 'normal');
+  let y = 104;
+  document.querySelectorAll('#modal-sucesso li').forEach(li => {
+    const linhas = doc.splitTextToSize(`[   ] ${li.textContent.trim()}`, 165);
+    doc.text(linhas, 20, y);
+    y += linhas.length * 6;
+  });
+  return { nome, blob: doc.output('blob') };
+}
+
+// ---------- Dependentes (usado por Cursos, Movimentação e Bagagem) ----------
+/** Acrescenta uma linha de dependente em #lista-dependentes. */
+export function adicionarLinhaDependente() {
+  const listaDep = document.getElementById('lista-dependentes');
+  if (!listaDep) return;
+  const divLinha = document.createElement('div');
+  divLinha.className = 'grid grid-cols-1 sm:grid-cols-5 gap-3 p-3 bg-stone-50 rounded-lg border border-stone-200 relative item-dependente items-end';
+  divLinha.innerHTML = `
+    <div class="sm:col-span-3">
+      <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nome Completo *</label>
+      <input type="text" class="dep-nome w-full border border-stone-300 rounded px-2 py-1.5 text-xs uppercase" required>
+    </div>
+    <div class="sm:col-span-2 flex items-end gap-2">
+      <div class="flex-grow">
+        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Grau de Parentesco *</label>
+        <select class="dep-parentesco w-full border border-stone-300 rounded px-2 py-1.5 text-xs bg-white" required>
+          <option value="">Selecione...</option>
+          <option value="Esposa / Cônjuge">Esposa / Cônjuge</option>
+          <option value="Companheira(o)">Companheira(o)</option>
+          <option value="Filho(a)">Filho(a)</option>
+          <option value="Enteado(a)">Enteado(a)</option>
+          <option value="Pai / Mãe">Pai / Mãe</option>
+          <option value="Menor sob Guarda">Menor sob Guarda</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <button type="button" class="btn-remover-dep px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded border text-xs">✕</button>
+    </div>
+  `;
+  divLinha.querySelector('.btn-remover-dep').addEventListener('click', () => divLinha.remove());
+  listaDep.appendChild(divLinha);
+}
+
+/** Lê os dependentes preenchidos (vazio se "Possui dependentes" não estiver em SIM). */
+export function coletarDependentes() {
+  const radioSim = document.getElementById('opt_dep_sim');
+  if (!radioSim || !radioSim.checked) return [];
+  const dependentes = [];
+  document.querySelectorAll('.item-dependente').forEach((el) => {
+    const nome = el.querySelector('.dep-nome')?.value.trim().toUpperCase() || '';
+    const parentesco = el.querySelector('.dep-parentesco')?.value.trim() || '';
+    if (nome && parentesco) dependentes.push({ NOME: nome, PARENTESCO: parentesco });
+  });
+  return dependentes;
+}

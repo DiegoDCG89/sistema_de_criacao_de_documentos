@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <meta name="robots" content="noindex, nofollow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Movimentação — SisDoc</title>
@@ -56,8 +57,8 @@
 
         <!-- TIPO DE SOLICITAÇÃO -->
         <div class="faixa-aviso">
-          <label class="flex items-center gap-2.5 cursor-pointer font-bold text-sm" style="color: var(--dourado-700);">
-            <input type="checkbox" id="chk_is_complemento" class="w-4 h-4" style="accent-color: var(--oliva-700);" onchange="toggleMotivoComplemento()">
+          <label class="flex items-center gap-2.5 cursor-pointer font-bold text-sm" style="color: #b91c1c;">
+            <input type="checkbox" id="chk_is_complemento" class="w-4 h-4" style="accent-color: #b91c1c;" onchange="toggleMotivoComplemento()">
             Esta é uma solicitação de COMPLEMENTO DE INDENIZAÇÃO
           </label>
           <div id="box_motivo_complemento" class="mt-3 hidden">
@@ -261,5 +262,7 @@
     chkMoto.addEventListener('change', checkVeiculos);
   </script>
   <script type="module" src="./js/gerador-movimentacao.js"></script>
+  <script type="module" src="./js/validacao.js"></script>
+  <script type="module" src="./js/confirmacao.js"></script>
 </body>
 </html>
