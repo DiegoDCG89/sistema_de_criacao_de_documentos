@@ -299,7 +299,7 @@ form.addEventListener('submit', async (e) => {
 
     btnEnviar.textContent = 'Enviando para o Drive...';
     const pasta = `Vistoria_${nomeSeguro(payload.NOME_COMPLETO)}`;
-    await enviarAoDrive([docGerado], pasta, `${payload.NOME_COMPLETO}|${payload.ENDERECO_PNR}`);
+    await enviarAoDrive([docGerado], pasta);
     baixarArquivo(docGerado);
 
     mostrarMensagem('Termo gerado, baixado e salvo no Drive com sucesso!', 'sucesso');

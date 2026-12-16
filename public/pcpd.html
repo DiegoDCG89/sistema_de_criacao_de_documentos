@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCPD — SisDoc</title>
+  <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sisdoc.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="timbre text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[68px]">
+      <div class="flex items-center gap-3">
+        <i data-lucide="shield" class="w-7 h-7" style="color: var(--dourado-300);"></i>
+        <div class="flex flex-col justify-center leading-tight">
+          <span class="timbre-unidade uppercase">5º Batalhão de Infantaria Aeromóvel · Regimento Itororó</span>
+          <h1 class="timbre-sistema text-base sm:text-lg">SisDoc — Geração de Documentos</h1>
+        </div>
+      </div>
+      <a href="index.html" class="timbre-voltar">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Painel
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8">
+    <div class="painel-form">
+      <div class="painel-form-cabecalho">
+        <i data-lucide="plane" class="w-6 h-6" style="color: var(--dourado-300);"></i>
+        <div>
+          <h2 class="fonte-titulo text-xl font-medium">PCPD</h2>
+          <p class="text-sm mt-0.5" style="color: var(--dourado-200);">Proposta de Concessão de Passagens e Diárias — preencha os dados abaixo</p>
+        </div>
+      </div>
+
+      <form id="form-pcpd" class="p-6 sm:p-8 space-y-5">
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">1</span> Identificação</h3>
+          <span class="rotulo rotulo-obrigatorio mb-2">Beneficiário</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="beneficiario" value="MILITAR" checked required><span>MILITAR</span></label><label class="opcao-pilula"><input type="radio" name="beneficiario" value="SERVIDOR CIVIL" required><span>SERVIDOR CIVIL</span></label><label class="opcao-pilula"><input type="radio" name="beneficiario" value="COLABORADOR EVENTUAL" required><span>COLABORADOR EVENTUAL</span></label></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+            <div><label class="rotulo" for="posto">Posto/Graduação <span class="text-xs">(se militar)</span></label>
+            <select id="posto"  class="campo-select">
+                <option value="">Selecione...</option>
+                <option value="Ten Cel">Ten Cel</option>
+                <option value="Maj">Maj</option>
+                <option value="Cap">Cap</option>
+                <option value="1º Ten">1º Ten</option>
+                <option value="2º Ten">2º Ten</option>
+                <option value="Asp">Asp</option>
+                <option value="S Ten">S Ten</option>
+                <option value="1º Sgt">1º Sgt</option>
+                <option value="2º Sgt">2º Sgt</option>
+                <option value="3º Sgt">3º Sgt</option>
+                <option value="Cb">Cb</option>
+                <option value="Sd">Sd</option>
+              </select></div>
+            <div class="sm:col-span-1 lg:col-span-3"><label class="rotulo rotulo-obrigatorio" for="nome">Nome completo</label><input id="nome" required class="campo uppercase-input" type="text" placeholder="Fulano de Tal"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="idt">Identidade</label><input id="idt" required class="campo" type="text" placeholder="000000000-0"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="cpf">CPF</label><input id="cpf" required class="campo" type="text" placeholder="000.000.000-00"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="telefone">Telefone</label><input id="telefone" required class="campo" type="tel" placeholder="(00) 00000-0000"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="email">E-mail</label><input id="email" required class="campo" type="email" placeholder="nome@exemplo.com"></div>
+            <div class="sm:col-span-2 lg:col-span-4"><label class="rotulo rotulo-obrigatorio" for="nomeMae">Nome da mãe</label><input id="nomeMae" required class="campo uppercase-input" type="text"></div>
+          </div>
+        </div>
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">2</span> Dados Bancários</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="banco">Banco</label><input id="banco" required class="campo" type="text" placeholder="Ex: Banco do Brasil"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="agencia">Agência</label><input id="agencia" required class="campo" type="text" inputmode="numeric" placeholder="0000-0"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="conta">Conta</label><input id="conta" required class="campo" type="text" inputmode="numeric" placeholder="00000-0"></div>
+          </div>
+        </div>
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">3</span> Dados da Viagem</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2"><label class="rotulo rotulo-obrigatorio" for="evento">Evento</label><input id="evento" required class="campo uppercase-input" type="text"></div>
+            <div class="sm:col-span-2"><label class="rotulo rotulo-obrigatorio" for="objetivo">Objetivo</label><textarea id="objetivo" rows="3" required class="campo"></textarea></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="qtdCidades">Quantidade de cidades visitadas</label><input id="qtdCidades" required class="campo" type="number" min="1" max="99" value="1"></div>
+            <div class=""><label class="rotulo" for="biPublicacao">BI que publicou a autorização</label><input id="biPublicacao" class="campo" type="text" placeholder="Ex: BI nº 000, de 00 MÊS 00"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="dataIda">Data de ida</label><input id="dataIda" required class="campo" type="date"></div>
+            <div class=""><label class="rotulo" for="horaIda">Hora de ida</label><input id="horaIda" class="campo" type="time"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="dataVolta">Data de retorno</label><input id="dataVolta" required class="campo" type="date"></div>
+            <div class=""><label class="rotulo" for="horaVolta">Hora de retorno</label><input id="horaVolta" class="campo" type="time"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="cidadeDestino">Cidade destino</label><input id="cidadeDestino" required class="campo uppercase-input" type="text"></div>
+            <div><label class="rotulo rotulo-obrigatorio" for="uf">UF</label><select id="uf" required class="campo-select"><option value="">Selecione...</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
+          </div>
+          <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">Localidade de destino</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="localidade" value="MANAUS_RJ_SP" required><span>Brasília / Manaus / Rio de Janeiro / São Paulo</span></label><label class="opcao-pilula"><input type="radio" name="localidade" value="CAPITAIS" required><span>Demais capitais</span></label><label class="opcao-pilula"><input type="radio" name="localidade" value="DEMAIS" required><span>Demais deslocamentos</span></label></div></div>
+          <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">O militar ficará alojado em OM ou em outra pousada sem ônus</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="alojado" value="SIM" required><span>SIM</span></label><label class="opcao-pilula"><input type="radio" name="alojado" value="NAO" required><span>NÃO</span></label><label class="opcao-pilula"><input type="radio" name="alojado" value="PARTE" required><span>EM PARTE DA VIAGEM</span></label></div></div>
+          <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">O militar utilizará veículo</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="veiculo" value="SIM" required><span>SIM</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="NAO" required><span>NÃO</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="PARTE" required><span>EM PARTE DA VIAGEM</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="PROPRIO" required><span>VEÍCULO PRÓPRIO</span></label></div></div>
+          <div class="mt-4 sm:w-1/2"><label class="rotulo" for="valor">Valor total das diárias (R$)</label>
+          <input id="valor" type="text" inputmode="numeric" placeholder="0,00" class="campo">
+          <p id="dica-valor" class="text-xs mt-1" style="color: var(--carvao-suave);">Calculado automaticamente para militares, pelo posto, localidade e período.</p></div>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn-primario w-full text-base">
+          <i data-lucide="check-circle" class="w-5 h-5"></i> Gerar PCPD
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- MODAL SUCESSO -->
+  <div id="modal-sucesso" class="fixed inset-0 z-50 modal-fundo hidden flex items-center justify-center p-4">
+    <div class="rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative" style="background: var(--papel); border: 1px solid var(--bege);">
+      <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4" style="background: var(--dourado-300); color: var(--oliva-800);">
+        <i data-lucide="check" class="w-10 h-10"></i>
+      </div>
+      <h3 class="fonte-titulo text-2xl font-medium text-center mb-2" style="color: var(--carvao);">Solicitação Gerada!</h3>
+      <p class="text-center text-sm mb-6" style="color: var(--carvao-suave);">Os documentos foram gerados e enviados para o servidor.</p>
+
+      <div class="secao-form mb-5">
+        <h4 class="text-xs font-bold uppercase tracking-wide mb-2 flex items-center gap-1.5" style="color: var(--oliva-700);">
+          <i data-lucide="paperclip" class="w-4 h-4"></i> Documentos Necessários
+        </h4>
+        <ul class="text-xs sm:text-sm list-disc list-inside space-y-1.5" style="color: var(--carvao-suave);">
+          <li>PCPD impresso e assinado</li>
+          <li>Cópia do BI que publicou a autorização do afastamento</li>
+        </ul>
+      </div>
+
+      <div class="mb-6 rounded-lg p-4" style="background: var(--erro-bg); border-left: 4px solid var(--erro);">
+        <p class="font-bold text-center text-sm sm:text-base leading-snug" style="color: var(--erro);">
+          O militar deverá comparecer à Divisão Administrativa para assinatura e entrega de documentos
+        </p>
+      </div>
+
+      <a href="index.html" class="btn-secundario w-full text-center block">Voltar ao Início</a>
+    </div>
+  </div>
+
+  <script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>
+  <script type="module" src="./js/gerador-pcpd.js"></script>
+  <script type="module" src="./js/validacao.js"></script>
+  <script type="module" src="./js/confirmacao.js"></script>
+</body>
+</html>

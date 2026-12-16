@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta name="robots" content="noindex, nofollow">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório de Viagem Nacional — SisDoc</title>
+  <script src="https://unpkg.com/pizzip@3.1.4/dist/pizzip.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.37.11/docxtemplater.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/sisdoc.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="timbre text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[68px]">
+      <div class="flex items-center gap-3">
+        <i data-lucide="shield" class="w-7 h-7" style="color: var(--dourado-300);"></i>
+        <div class="flex flex-col justify-center leading-tight">
+          <span class="timbre-unidade uppercase">5º Batalhão de Infantaria Aeromóvel · Regimento Itororó</span>
+          <h1 class="timbre-sistema text-base sm:text-lg">SisDoc — Geração de Documentos</h1>
+        </div>
+      </div>
+      <a href="index.html" class="timbre-voltar">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Painel
+      </a>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8">
+    <div class="painel-form">
+      <div class="painel-form-cabecalho">
+        <i data-lucide="file-text" class="w-6 h-6" style="color: var(--dourado-300);"></i>
+        <div>
+          <h2 class="fonte-titulo text-xl font-medium">Relatório de Viagem Nacional</h2>
+          <p class="text-sm mt-0.5" style="color: var(--dourado-200);">Preencha os dados abaixo após o retorno da missão</p>
+        </div>
+      </div>
+
+      <form id="form-relatorio" class="p-6 sm:p-8 space-y-5">
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">1</span> PCPD de referência</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="numeroPcpd">Número do PCPD</label><input id="numeroPcpd" required class="campo" type="text" inputmode="numeric" placeholder="012/26"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="dataPcpd">Data do PCPD</label><input id="dataPcpd" required class="campo" type="date"></div>
+          </div>
+        </div>
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">2</span> Beneficiário</h3>
+          <span class="rotulo rotulo-obrigatorio mb-2">Beneficiário</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="beneficiario" value="MILITAR" checked required><span>MILITAR</span></label><label class="opcao-pilula"><input type="radio" name="beneficiario" value="SERVIDOR CIVIL" required><span>SERVIDOR CIVIL</span></label><label class="opcao-pilula"><input type="radio" name="beneficiario" value="COLABORADOR EVENTUAL" required><span>COLABORADOR EVENTUAL</span></label></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+            <div class="lg:col-span-2"><label class="rotulo rotulo-obrigatorio" for="nome">Nome completo</label><input id="nome" required class="campo uppercase-input" type="text" placeholder="Fulano de Tal"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="cpf">CPF</label><input id="cpf" required class="campo" type="text" placeholder="000.000.000-00"></div>
+            <div><label class="rotulo" for="posto">Posto/Grad <span class="text-xs">(se militar)</span></label><select id="posto"  class="campo-select">
+                <option value="">Selecione...</option>
+                <option value="Ten Cel">Ten Cel</option>
+                <option value="Maj">Maj</option>
+                <option value="Cap">Cap</option>
+                <option value="1º Ten">1º Ten</option>
+                <option value="2º Ten">2º Ten</option>
+                <option value="Asp">Asp</option>
+                <option value="S Ten">S Ten</option>
+                <option value="1º Sgt">1º Sgt</option>
+                <option value="2º Sgt">2º Sgt</option>
+                <option value="3º Sgt">3º Sgt</option>
+                <option value="Cb">Cb</option>
+                <option value="Sd">Sd</option>
+              </select></div>
+            <div class="lg:col-span-2"><label class="rotulo rotulo-obrigatorio" for="om">OM</label><input id="om" required class="campo" type="text" value="5º BIAmv"></div>
+          </div>
+        </div>
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">3</span> Afastamento da sede</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="dataIda">Data de ida</label><input id="dataIda" required class="campo" type="date"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="horaIda">Hora de ida</label><input id="horaIda" required class="campo" type="time"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="dataVolta">Data de volta</label><input id="dataVolta" required class="campo" type="date"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="horaVolta">Hora de volta</label><input id="horaVolta" required class="campo" type="time"></div>
+            <div class="sm:col-span-2"><label class="rotulo rotulo-obrigatorio" for="biPublicacao">BI que publicou a autorização para o afastamento</label><input id="biPublicacao" required class="campo" type="text" placeholder="Ex: BI nº 160 – 5º BI Amv de 1º de setembro de 2026"></div>
+            <div class="sm:col-span-2"><label class="rotulo rotulo-obrigatorio" for="pernoite">Cidades onde o militar pernoitou</label><input id="pernoite" required class="campo" type="text" placeholder="Ex: Santa Maria/RS"></div>
+            <div class="sm:col-span-2"><label class="rotulo rotulo-obrigatorio" for="percursoMissao">Cidades onde cumpriu missão</label><input id="percursoMissao" required class="campo" type="text" placeholder="Ex: Lorena/SP x Santa Maria/RS"></div>
+            <div class="sm:col-span-2"><label class="rotulo rotulo-obrigatorio" for="descricao">Descrição sucinta do afastamento da sede</label><textarea id="descricao" rows="3" required class="campo"></textarea></div>
+          </div>
+        </div>
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">4</span> Retorno</h3>
+          <span class="rotulo rotulo-obrigatorio mb-2">Quanto à data de afastamento da sede, o retorno foi</span>
+          <div class="flex flex-col gap-2"><label class="opcao-pilula"><input type="radio" name="retorno" value="PREVISTA" checked required><span>Na data prevista</span></label><label class="opcao-pilula"><input type="radio" name="retorno" value="RESTITUICAO" required><span>Em outra data, com restituição do valor recebido a mais</span></label><label class="opcao-pilula"><input type="radio" name="retorno" value="COMPLEMENTACAO" required><span>Em outra data, com complementação das diárias</span></label><label class="opcao-pilula"><input type="radio" name="retorno" value="NAO" required><span>Não ocorreu o afastamento (restituição integral das diárias)</span></label></div>
+          <div id="box_restituicao" class="mt-3 sm:w-1/2" style="display:none"><div class=""><label class="rotulo rotulo-obrigatorio" for="dataRestituicao">Data do retorno (restituição)</label><input id="dataRestituicao" required class="campo" type="date"></div></div>
+          <div id="box_complementacao" class="mt-3 sm:w-1/2" style="display:none"><div class=""><label class="rotulo rotulo-obrigatorio" for="dataComplementacao">Data do retorno (complementação)</label><input id="dataComplementacao" required class="campo" type="date"></div></div>
+        </div>
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">5</span> Diárias e transporte</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-3"><label class="rotulo rotulo-obrigatorio" for="barDiarias">BAR que publicou a concessão das diárias</label><input id="barDiarias" required class="campo" type="text" placeholder="Ex: Adt ao BAR nº 3 (171), de 21 SET 26"></div>
+            <div><label class="rotulo" for="dias">Nº de dias de afastamento</label><input id="dias" readonly class="campo" placeholder="Calculado pelas datas"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="valorDiarias">Valor total das diárias recebidas (R$)</label><input id="valorDiarias" required class="campo" type="text" inputmode="numeric" placeholder="0,00"></div>
+            <div class=""><label class="rotulo rotulo-obrigatorio" for="acrescimo">Acréscimo de embarque e desembarque (R$)</label><input id="acrescimo" required class="campo" type="text" inputmode="numeric" value="0,00"></div>
+          </div>
+          <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">Veículo</span>
+          <div class="flex flex-col gap-2"><label class="opcao-pilula"><input type="radio" name="veiculo" value="NAO" required><span>Não foi utilizado veículo oficial</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="SIM" required><span>Foi utilizado veículo oficial</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="PARTE" required><span>Veículo oficial em parte da viagem</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="AFASTAR" required><span>Veículo oficial ou particular para afastar-se da sede</span></label></div></div>
+          <label class="flex items-center gap-2 mt-4 text-sm cursor-pointer"><input type="checkbox" id="conexao" class="w-4 h-4"> Houve necessidade de usar outro meio de transporte para conexão ou traslado</label>
+        </div>
+
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">6</span> Bilhetes de passagem não utilizados (devolvidos)</h3>
+          <p class="text-xs mb-3" style="color: var(--carvao-suave);">Se não houver, deixe em branco: o documento sairá com "Não há."</p>
+          <div id="lista-devolvidos" class="space-y-3"></div>
+          <button type="button" id="btn-add-devolvido" class="btn-secundario mt-3 text-sm">+ Adicionar linha</button>
+        </div>
+        <div class="secao-form">
+          <h3 class="secao-titulo"><span class="secao-numero">7</span> Canhotos de cartões de embarque e bilhetes utilizados</h3>
+          <p class="text-xs mb-3" style="color: var(--carvao-suave);">Se não houver, deixe em branco: o documento sairá com "Não há."</p>
+          <div id="lista-utilizados" class="space-y-3"></div>
+          <button type="button" id="btn-add-utilizado" class="btn-secundario mt-3 text-sm">+ Adicionar linha</button>
+        </div>
+
+        <button type="submit" id="btn-submit" class="btn-primario w-full text-base">
+          <i data-lucide="check-circle" class="w-5 h-5"></i> Gerar Relatório de Viagem
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- MODAL SUCESSO -->
+  <div id="modal-sucesso" class="fixed inset-0 z-50 modal-fundo hidden flex items-center justify-center p-4">
+    <div class="rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative" style="background: var(--papel); border: 1px solid var(--bege);">
+      <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center mb-4" style="background: var(--dourado-300); color: var(--oliva-800);">
+        <i data-lucide="check" class="w-10 h-10"></i>
+      </div>
+      <h3 class="fonte-titulo text-2xl font-medium text-center mb-2" style="color: var(--carvao);">Solicitação Gerada!</h3>
+      <p class="text-center text-sm mb-6" style="color: var(--carvao-suave);">Os documentos foram gerados e enviados para o servidor.</p>
+
+      <div class="secao-form mb-5">
+        <h4 class="text-xs font-bold uppercase tracking-wide mb-2 flex items-center gap-1.5" style="color: var(--oliva-700);">
+          <i data-lucide="paperclip" class="w-4 h-4"></i> Documentos Necessários
+        </h4>
+        <ul class="text-xs sm:text-sm list-disc list-inside space-y-1.5" style="color: var(--carvao-suave);">
+          <li>Relatório de Viagem impresso e assinado</li>
+          <li>Bilhetes de passagem não utilizados (se houver)</li>
+          <li>Canhotos dos cartões de embarque e bilhetes utilizados (se houver)</li>
+        </ul>
+      </div>
+
+      <div class="mb-6 rounded-lg p-4" style="background: var(--erro-bg); border-left: 4px solid var(--erro);">
+        <p class="font-bold text-center text-sm sm:text-base leading-snug" style="color: var(--erro);">
+          O militar deverá comparecer à Divisão Administrativa para assinatura e entrega de documentos
+        </p>
+      </div>
+
+      <a href="index.html" class="btn-secundario w-full text-center block">Voltar ao Início</a>
+    </div>
+  </div>
+
+  <script>if (typeof lucide !== 'undefined') lucide.createIcons();</script>
+  <script type="module" src="./js/gerador-relatorio-viagem.js"></script>
+  <script type="module" src="./js/validacao.js"></script>
+  <script type="module" src="./js/confirmacao.js"></script>
+</body>
+</html>

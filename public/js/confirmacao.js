@@ -61,7 +61,7 @@ function abrirConferencia(form, aoConfirmar) {
   ok.focus();
 }
 
-['form-movimentacao', 'form-cursos', 'form-bagagem'].forEach(id => {
+['form-movimentacao', 'form-cursos', 'form-bagagem', 'form-pcpd', 'form-relatorio'].forEach(id => {
   const form = document.getElementById(id);
   if (!form) return;
   // Captura: roda antes do gerador; só deixa passar quando o usuário confirma.

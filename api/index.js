@@ -1,7 +1,6 @@
 // SisDoc — API (Express). Roda localmente (npm start) e como função serverless na Vercel.
 const express = require('express');
 const path = require('path');
-const crypto = require('crypto');
 const { Readable } = require('stream');
 const { auth, drive: criarDrive } = require('@googleapis/drive');
 
@@ -52,16 +51,11 @@ const TIPOS = {
 };
 const aspas = s => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-// Pasta única por militar: o nome recebe 4 caracteres derivados da chave (CPF),
-// então homônimos não compartilham a mesma pasta e o mesmo militar sempre volta à sua.
-function nomeDaPasta(pasta, chave) {
-  const base = String(pasta || 'Sem Classificacao').replace(/[^\w.\- À-ÿ]/g, '_').slice(0, 110);
-  const norm = String(chave || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return norm ? `${base} [${crypto.createHash('sha256').update(norm).digest('hex').slice(0, 4)}]` : base;
-}
+// Nome da pasta do militar (apenas caracteres seguros)
+const nomeDaPasta = pasta => String(pasta || 'Sem Classificacao').replace(/[^\w.\- À-ÿ]/g, '_').slice(0, 120);
 
 app.post('/api/upload', limitar(120, 10 * 60 * 1000), async (req, res) => {
-  const { filename: bruto, folder, chave, data } = req.body || {};
+  const { filename: bruto, folder, data } = req.body || {};
   const filename = path.basename(String(bruto || '')).replace(/[^\w.\- ()À-ÿ]/g, '_').slice(0, 150);
   const tipo = TIPOS[path.extname(filename).toLowerCase()];
   if (!tipo) return res.status(400).json({ error: 'Tipo de arquivo não permitido.' });
@@ -75,7 +69,7 @@ app.post('/api/upload', limitar(120, 10 * 60 * 1000), async (req, res) => {
 
   try {
     if (!drive) throw new Error('Cliente Google Drive não autenticado.');
-    const nomePasta = nomeDaPasta(folder, chave);
+    const nomePasta = nomeDaPasta(folder);
 
     // 1) acha a pasta do militar (ou cria)
     const achadas = await drive.files.list({

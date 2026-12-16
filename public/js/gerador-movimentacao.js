@@ -99,7 +99,7 @@ async function processarEnvioMovimentacao(e) {
       gerarAvisoPdf({ titulo: 'Movimentação', posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO,
         nome: nomeDoc('AVISO_CONCLUSAO').replace(/\.docx$/, '.pdf') })
     ];
-    await enviarAoDrive(documentos, pastaDestinoDrive, payload.CPF);
+    await enviarAoDrive(documentos, pastaDestinoDrive);
     baixarArquivo(documentos[0]);
 
     // Modal de confirmação

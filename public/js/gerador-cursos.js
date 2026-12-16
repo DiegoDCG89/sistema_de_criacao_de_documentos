@@ -73,7 +73,7 @@ async function processarEnvioCursos(e) {
       gerarAvisoPdf({ titulo: 'Opção de Curso/Estágio', posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO,
         nome: nomeDoc('AVISO_CONCLUSAO').replace(/\.docx$/, '.pdf') })
     ];
-    await enviarAoDrive(documentos, pastaDestinoDrive, payload.CPF);
+    await enviarAoDrive(documentos, pastaDestinoDrive);
     baixarArquivo(documentos[0]);
 
     const modalSucesso = document.getElementById('modal-sucesso');

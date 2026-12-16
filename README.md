@@ -97,5 +97,5 @@ npm start        # http://localhost:3000
 
 Observações:
 - A Vercel limita o corpo de cada requisição a ~4,5 MB. Cada documento enviado pode ter até 4 MB.
-- No Drive, cada militar tem uma pasta com um sufixo de 4 caracteres derivado do CPF (`Movimentacao_NOME [a1b2]`), e reenviar um documento com o mesmo nome o atualiza (o Drive guarda o histórico de versões) em vez de duplicá-lo.
+- No Drive, reenviar um documento com o mesmo nome na pasta do militar o atualiza (o Drive guarda o histórico de versões) em vez de duplicá-lo.
 - O limite de requisições por IP é em memória e vale por instância; em produção, use também as proteções da Vercel se necessário.

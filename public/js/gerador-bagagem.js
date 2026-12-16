@@ -72,7 +72,7 @@ async function processarEnvioBagagem(e) {
     ];
 
     btnSubmit.innerHTML = `<span class="animate-pulse">Enviando para o Drive...</span>`;
-    await enviarAoDrive(documentos, pastaDestinoDrive, payload.CPF);
+    await enviarAoDrive(documentos, pastaDestinoDrive);
     baixarArquivo(documentos[0]);
 
     dadosUltimoEnvio = { posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO };

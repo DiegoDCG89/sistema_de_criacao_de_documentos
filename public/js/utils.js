@@ -152,17 +152,16 @@ const paraBase64 = blob => new Promise((ok, erro) => {
 
 /**
  * Envia todos os documentos ao Drive. Só retorna se TODOS forem confirmados.
- * `chave` (CPF) identifica o militar: o servidor a usa para que homônimos não dividam a pasta.
  * Arquivo com o mesmo nome na pasta é atualizado, não duplicado.
  */
-export async function enviarAoDrive(documentos, pasta, chave = '') {
+export async function enviarAoDrive(documentos, pasta) {
   for (const { nome, blob } of documentos) {
     let res;
     try {
       res = await fetch('/api/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ filename: nome, folder: pasta, chave, data: await paraBase64(blob) })
+        body: JSON.stringify({ filename: nome, folder: pasta, data: await paraBase64(blob) })
       });
     } catch (e) {
       throw new Error(`Sem conexão com o servidor ao enviar ${nome} (${e.message}).`);
