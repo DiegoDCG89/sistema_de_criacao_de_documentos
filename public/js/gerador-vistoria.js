@@ -70,7 +70,7 @@ async function carregarPNRs() {
       grupos.set(d.logradouro, og);
       select.appendChild(og);
     }
-    grupos.get(d.logradouro).appendChild(new Option(`${d.logradouro}, ${chave}`, chave));
+    grupos.get(d.logradouro).appendChild(new Option(d.rotulo, chave));
   }
 }
 
