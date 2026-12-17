@@ -1,142 +1,310 @@
 {
-  "1": {
+  "av-mal-argolo-01": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 1,
-    "endereco": "Av. Mal Argolo, 1 - SP / Lorena"
+    "numero": "01",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 01",
+    "endereco": "Av. Mal Argolo, 01 - SP / Lorena"
   },
-  "2": {
+  "av-mal-argolo-02": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 2,
-    "endereco": "Av. Mal Argolo, 2 - SP / Lorena"
+    "numero": "02",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 02",
+    "endereco": "Av. Mal Argolo, 02 - SP / Lorena"
   },
-  "3": {
+  "av-mal-argolo-03": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 3,
-    "endereco": "Av. Mal Argolo, 3 - SP / Lorena"
+    "numero": "03",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 03",
+    "endereco": "Av. Mal Argolo, 03 - SP / Lorena"
   },
-  "4": {
+  "av-mal-argolo-04": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 4,
-    "endereco": "Av. Mal Argolo, 4 - SP / Lorena"
+    "numero": "04",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 04",
+    "endereco": "Av. Mal Argolo, 04 - SP / Lorena"
   },
-  "5": {
+  "av-mal-argolo-05": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 5,
-    "endereco": "Av. Mal Argolo, 5 - SP / Lorena"
+    "numero": "05",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 05",
+    "endereco": "Av. Mal Argolo, 05 - SP / Lorena"
   },
-  "6VII": {
+  "av-mal-argolo-06": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 6,
-    "endereco": "Av. Mal Argolo, 6 - SP / Lorena"
+    "numero": "06",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 06",
+    "endereco": "Av. Mal Argolo, 06 - SP / Lorena"
   },
-  "7": {
+  "av-mal-argolo-07": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 7,
-    "endereco": "Av. Mal Argolo, 7 - SP / Lorena"
+    "numero": "07",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 07",
+    "endereco": "Av. Mal Argolo, 07 - SP / Lorena"
   },
-  "8": {
+  "av-mal-argolo-08": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 8,
-    "endereco": "Av. Mal Argolo, 8 - SP / Lorena"
+    "numero": "08",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 08",
+    "endereco": "Av. Mal Argolo, 08 - SP / Lorena"
   },
-  "9": {
+  "av-mal-argolo-09": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 9,
-    "endereco": "Av. Mal Argolo, 9 - SP / Lorena"
+    "numero": "09",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 09",
+    "endereco": "Av. Mal Argolo, 09 - SP / Lorena"
   },
-  "10": {
+  "av-mal-argolo-10": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 10,
+    "numero": "10",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 10",
     "endereco": "Av. Mal Argolo, 10 - SP / Lorena"
   },
-  "11": {
+  "av-mal-argolo-11": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 11,
+    "numero": "11",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 11",
     "endereco": "Av. Mal Argolo, 11 - SP / Lorena"
   },
-  "12VII": {
+  "av-mal-argolo-12": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 12,
+    "numero": "12",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 12",
     "endereco": "Av. Mal Argolo, 12 - SP / Lorena"
   },
-  "13": {
+  "av-mal-argolo-13": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 13,
+    "numero": "13",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 13",
     "endereco": "Av. Mal Argolo, 13 - SP / Lorena"
   },
-  "14": {
+  "av-mal-argolo-14": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 14,
+    "numero": "14",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 14",
     "endereco": "Av. Mal Argolo, 14 - SP / Lorena"
   },
-  "15VII": {
+  "av-mal-argolo-15": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 15,
+    "numero": "15",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 15",
     "endereco": "Av. Mal Argolo, 15 - SP / Lorena"
   },
-  "16": {
+  "av-mal-argolo-16": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 16,
+    "numero": "16",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 16",
     "endereco": "Av. Mal Argolo, 16 - SP / Lorena"
   },
-  "17": {
+  "av-mal-argolo-17": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 17,
+    "numero": "17",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 17",
     "endereco": "Av. Mal Argolo, 17 - SP / Lorena"
   },
-  "18": {
+  "av-mal-argolo-18": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 18,
+    "numero": "18",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 18",
     "endereco": "Av. Mal Argolo, 18 - SP / Lorena"
   },
-  "60": {
+  "av-mal-argolo-60": {
     "logradouro": "Av. Mal Argolo",
-    "numero": 60,
+    "numero": "60",
+    "complemento": "",
+    "rotulo": "Av. Mal Argolo Nº 60",
     "endereco": "Av. Mal Argolo, 60 - SP / Lorena"
   },
-  "93": {
+  "r-dr-jose-machado-coelho-de-castro-93": {
     "logradouro": "R. Dr. José Machado Coelho de Castro",
-    "numero": 93,
+    "numero": "93",
+    "complemento": "",
+    "rotulo": "R. Dr. José Machado Coelho de Castro Nº 93",
     "endereco": "R. Dr. José Machado Coelho de Castro, 93 - SP / Lorena"
   },
-  "113": {
+  "r-dr-jose-machado-coelho-de-castro-113": {
     "logradouro": "R. Dr. José Machado Coelho de Castro",
-    "numero": 113,
+    "numero": "113",
+    "complemento": "",
+    "rotulo": "R. Dr. José Machado Coelho de Castro Nº 113",
     "endereco": "R. Dr. José Machado Coelho de Castro, 113 - SP / Lorena"
   },
-  "133": {
+  "r-dr-jose-machado-coelho-de-castro-133": {
     "logradouro": "R. Dr. José Machado Coelho de Castro",
-    "numero": 133,
+    "numero": "133",
+    "complemento": "",
+    "rotulo": "R. Dr. José Machado Coelho de Castro Nº 133",
     "endereco": "R. Dr. José Machado Coelho de Castro, 133 - SP / Lorena"
   },
-  "145": {
+  "r-dr-jose-machado-coelho-de-castro-145": {
     "logradouro": "R. Dr. José Machado Coelho de Castro",
-    "numero": 145,
+    "numero": "145",
+    "complemento": "",
+    "rotulo": "R. Dr. José Machado Coelho de Castro Nº 145",
     "endereco": "R. Dr. José Machado Coelho de Castro, 145 - SP / Lorena"
   },
-  "163": {
+  "r-dr-jose-machado-coelho-de-castro-163": {
     "logradouro": "R. Dr. José Machado Coelho de Castro",
-    "numero": 163,
+    "numero": "163",
+    "complemento": "",
+    "rotulo": "R. Dr. José Machado Coelho de Castro Nº 163",
     "endereco": "R. Dr. José Machado Coelho de Castro, 163 - SP / Lorena"
   },
-  "175": {
+  "r-dr-jose-machado-coelho-de-castro-175": {
     "logradouro": "R. Dr. José Machado Coelho de Castro",
-    "numero": 175,
+    "numero": "175",
+    "complemento": "",
+    "rotulo": "R. Dr. José Machado Coelho de Castro Nº 175",
     "endereco": "R. Dr. José Machado Coelho de Castro, 175 - SP / Lorena"
   },
-  "195": {
+  "r-dr-jose-machado-coelho-de-castro-195": {
     "logradouro": "R. Dr. José Machado Coelho de Castro",
-    "numero": 195,
+    "numero": "195",
+    "complemento": "",
+    "rotulo": "R. Dr. José Machado Coelho de Castro Nº 195",
     "endereco": "R. Dr. José Machado Coelho de Castro, 195 - SP / Lorena"
   },
-  "53": {
+  "r-sgt-camargo-53": {
     "logradouro": "R. Sgt Camargo",
-    "numero": 53,
+    "numero": "53",
+    "complemento": "",
+    "rotulo": "R. Sgt Camargo Nº 53",
     "endereco": "R. Sgt Camargo, 53 - SP / Lorena"
   },
-  "65": {
+  "r-sgt-camargo-65": {
     "logradouro": "R. Sgt Camargo",
-    "numero": 65,
+    "numero": "65",
+    "complemento": "",
+    "rotulo": "R. Sgt Camargo Nº 65",
     "endereco": "R. Sgt Camargo, 65 - SP / Lorena"
+  },
+  "travessa-sten-lins-06": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "06",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 06",
+    "endereco": "Travessa STen Lins, 06 - SP / Lorena"
+  },
+  "travessa-sten-lins-12": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "12",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 12",
+    "endereco": "Travessa STen Lins, 12 - SP / Lorena"
+  },
+  "travessa-sten-lins-15": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "15",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 15",
+    "endereco": "Travessa STen Lins, 15 - SP / Lorena"
+  },
+  "travessa-sten-lins-21": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "21",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 21",
+    "endereco": "Travessa STen Lins, 21 - SP / Lorena"
+  },
+  "travessa-sten-lins-22": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "22",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 22",
+    "endereco": "Travessa STen Lins, 22 - SP / Lorena"
+  },
+  "travessa-sten-lins-32": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "32",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 32",
+    "endereco": "Travessa STen Lins, 32 - SP / Lorena"
+  },
+  "travessa-sten-lins-33": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "33",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 33",
+    "endereco": "Travessa STen Lins, 33 - SP / Lorena"
+  },
+  "travessa-sten-lins-41": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "41",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 41",
+    "endereco": "Travessa STen Lins, 41 - SP / Lorena"
+  },
+  "travessa-sten-lins-42": {
+    "logradouro": "Travessa STen Lins",
+    "numero": "42",
+    "complemento": "",
+    "rotulo": "Travessa STen Lins Nº 42",
+    "endereco": "Travessa STen Lins, 42 - SP / Lorena"
+  },
+  "av-7-de-setembro-377": {
+    "logradouro": "Av. 7 de Setembro",
+    "numero": "377",
+    "complemento": "",
+    "rotulo": "Av. 7 de Setembro Nº 377",
+    "endereco": "Av. 7 de Setembro, 377 - SP / Lorena"
+  },
+  "av-7-de-setembro-387": {
+    "logradouro": "Av. 7 de Setembro",
+    "numero": "387",
+    "complemento": "",
+    "rotulo": "Av. 7 de Setembro Nº 387",
+    "endereco": "Av. 7 de Setembro, 387 - SP / Lorena"
+  },
+  "av-7-de-setembro-397": {
+    "logradouro": "Av. 7 de Setembro",
+    "numero": "397",
+    "complemento": "",
+    "rotulo": "Av. 7 de Setembro Nº 397",
+    "endereco": "Av. 7 de Setembro, 397 - SP / Lorena"
+  },
+  "av-7-de-setembro-407": {
+    "logradouro": "Av. 7 de Setembro",
+    "numero": "407",
+    "complemento": "",
+    "rotulo": "Av. 7 de Setembro Nº 407",
+    "endereco": "Av. 7 de Setembro, 407 - SP / Lorena"
+  },
+  "rod-lorena-itajuba-600-a": {
+    "logradouro": "Rod Lorena-Itajubá",
+    "numero": "600",
+    "complemento": "A",
+    "rotulo": "Rod Lorena-Itajubá, 600, complemento \"A\"",
+    "endereco": "Rod Lorena-Itajubá, 600, complemento \"A\" - SP / Lorena"
+  },
+  "rod-lorena-itajuba-600-b": {
+    "logradouro": "Rod Lorena-Itajubá",
+    "numero": "600",
+    "complemento": "B",
+    "rotulo": "Rod Lorena-Itajubá, 600, complemento \"B\"",
+    "endereco": "Rod Lorena-Itajubá, 600, complemento \"B\" - SP / Lorena"
+  },
+  "rod-lorena-itajuba-600-c": {
+    "logradouro": "Rod Lorena-Itajubá",
+    "numero": "600",
+    "complemento": "C",
+    "rotulo": "Rod Lorena-Itajubá, 600, complemento \"C\"",
+    "endereco": "Rod Lorena-Itajubá, 600, complemento \"C\" - SP / Lorena"
   }
 }
