@@ -80,7 +80,7 @@ async function processarEnvioPcpd(e) {
       IDENTIDADE: $('idt').value.trim(),
       CPF: $('cpf').value.trim(),
       BANCO: $('banco').value.trim(),
-      AGENCIA: $('agencia').value.trim(),
+      AGENCIA: $('agenciaPcpd').value.trim(),
       CONTA_CORRENTE: $('conta').value.trim(),
       EMAIL: $('email').value.trim(),
       TELEFONE: $('telefone').value.trim(),
@@ -101,6 +101,9 @@ async function processarEnvioPcpd(e) {
       M_MILITAR: marcar(benef, 'MILITAR'), M_CIVIL: marcar(benef, 'SERVIDOR CIVIL'), M_COLAB: marcar(benef, 'COLABORADOR EVENTUAL'),
       L_MANAUS: marcar(loc, 'MANAUS_RJ_SP'), L_CAPITAIS: marcar(loc, 'CAPITAIS'), L_DEMAIS: marcar(loc, 'DEMAIS'),
       A_SIM: marcar(alo, 'SIM'), A_NAO: marcar(alo, 'NAO'), A_PARTE: marcar(alo, 'PARTE'),
+      CX_SIM: marcar(radio('conexoes'), 'SIM'), CX_NAO: marcar(radio('conexoes'), 'NAO'), CX_OFICIAL: marcar(radio('conexoes'), 'OFICIAL'),
+      CT_ROD: marcar(radio('categoria'), 'ROD'), CT_AER: marcar(radio('categoria'), 'AER'), CT_FER: marcar(radio('categoria'), 'FER'), CT_AQU: marcar(radio('categoria'), 'AQU'),
+      BP_SIM: marcar(radio('bilhete'), 'SIM'), BP_NAO: marcar(radio('bilhete'), 'NAO'),
       V_SIM: marcar(vei, 'SIM'), V_NAO: marcar(vei, 'NAO'), V_PARTE: marcar(vei, 'PARTE'), V_PROPRIO: marcar(vei, 'PROPRIO')
     };
 
