@@ -74,7 +74,6 @@ async function processarEnvio(e) {
     const devolvidos = coletar('lista-devolvidos'), utilizados = coletar('lista-utilizados');
     const valor = lerValor($('valorDiarias').value), acresc = lerValor($('acrescimo').value);
     const posto = $('posto').value || (benef === 'MILITAR' ? '' : benef);
-    const hoje = new Date().toISOString().slice(0, 10);
 
     const payload = {
       NUMERO_PCPD: $('numeroPcpd').value.trim(),
@@ -95,7 +94,7 @@ async function processarEnvio(e) {
       DIAS: $('dias').value,
       VALOR_DIARIAS: Number.isNaN(valor) ? '________' : centavos(valor),
       ACRESCIMO: Number.isNaN(acresc) ? '0,00' : centavos(acresc),
-      DATA_EXTENSO: dataExtenso(hoje),
+      DATA_EXTENSO: dataAtualMilitar(),
       M_MILITAR: marcar(benef, 'MILITAR'), M_CIVIL: marcar(benef, 'SERVIDOR CIVIL'), M_COLAB: marcar(benef, 'COLABORADOR EVENTUAL'),
       R_PREVISTA: marcar(ret, 'PREVISTA'), R_RESTITUICAO: marcar(ret, 'RESTITUICAO'), R_COMPLEMENTACAO: marcar(ret, 'COMPLEMENTACAO'), R_NAO: marcar(ret, 'NAO'),
       VE_NAO: marcar(vei, 'NAO'), VE_SIM: marcar(vei, 'SIM'), VE_PARTE: marcar(vei, 'PARTE'), VE_AFASTAR: marcar(vei, 'AFASTAR'),
