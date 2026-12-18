@@ -1,122 +1,50 @@
-import { adicionarLinhaDependente, baixarArquivo, coletarDependentes, dataAtualMilitar, enviarAoDrive, formatarDataMilitar, gerarAvisoPdf, nomeArquivoDoc, renderizarDocx } from './utils.js';
-// =========================================================================
-// SisDoc - Gerador de Movimentação (Normal e Complemento)
-// =========================================================================
+// Máscaras e validação (regex) de todos os formulários
+import { mascaraCPF, mascaraIdt, mascaraPrecCP, mascaraTelefone, mascaraData } from './utils.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-  const btnAddDep = document.getElementById('btn-add-dep');
-  if (btnAddDep) btnAddDep.addEventListener('click', adicionarLinhaDependente);
-  const form = document.getElementById('form-movimentacao');
-  if (form) form.addEventListener('submit', processarEnvioMovimentacao);
-});
+const dv = (c, n) => { let s = 0; for (let i = 0; i < n; i++) s += c[i] * (n + 1 - i); return (s * 10) % 11 % 10; };
+const cpfOk = v => { const c = v.replace(/\D/g, ''); return !/^(\d)\1+$/.test(c) && dv(c, 9) == c[9] && dv(c, 10) == c[10]; };
+const dataOk = v => { const [d, m, a] = v.split('/').map(Number); const x = new Date(a, m - 1, d); return x.getDate() === d && x.getMonth() === m - 1; };
+const traco = max => v => { const c = v.toUpperCase().replace(/[^0-9X]/g, '').slice(0, max); return c.length > 4 ? `${c.slice(0, -1)}-${c.slice(-1)}` : c; };
+const placa = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7).replace(/^([A-Z]{3})(\d)/, '$1-$2');
+const anos = v => v.replace(/\D/g, '').slice(0, 8).replace(/^(\d{4})(\d)/, '$1/$2');
 
-// Renderizador com tratamento de erro nativo do Docxtemplater
-async function processarEnvioMovimentacao(e) {
-  e.preventDefault();
-  const btnSubmit = document.getElementById('btn-submit');
-  const textoOriginal = btnSubmit.innerHTML;
+// id: [máscara, regex, mensagem, verificação extra]
+const regras = {
+  nome: [null, /^[A-Za-zÀ-ÿ'’.-]+( +[A-Za-zÀ-ÿ'’.-]+)+$/, 'Informe o nome completo, só com letras.'],
+  cpf: [mascaraCPF, /^\d{3}\.\d{3}\.\d{3}-\d{2}$/, 'CPF inválido.', cpfOk],
+  idt: [v => mascaraIdt(v.replace(/\D/g, '').slice(0, 10)), /^\d{9}-\d$/, 'Identidade: 000000000-0'],
+  preccp: [mascaraPrecCP, /^\d{3}\.\d{3}\.\d{3}$/, 'Prec CP: 000.000.000'],
+  telefone: [mascaraTelefone, /^\(\d{2}\) \d{4,5}-\d{4}$/, 'Telefone: (00) 00000-0000'],
+  banco: [null, /^[A-Za-zÀ-ÿ0-9 .-]{2,40}$/, 'Informe o nome ou código do banco.'],
+  agencia: [v => { const c = v.toUpperCase().replace(/[^0-9X]/g, '').slice(0, 5); return c.length === 5 ? `${c.slice(0, 4)}-${c[4]}` : c; }, /^\d{3,4}(-[\dX])?$/, 'Agência: 0000 ou 0000-0'],
+  conta: [traco(14), /^\d{4,13}-[\dX]$/, 'Conta com dígito: 00000-0'],
+  auto_placa: [placa, /^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/, 'Placa: ABC-1234 ou ABC-1D23'],
+  auto_ano: [anos, /^(19|20)\d{2}\/(19|20)\d{2}$/, 'Ano: 2020/2021'],
+  dataOcupacao: [mascaraData, /^\d{2}\/\d{2}\/\d{4}$/, 'Data inválida (dd/mm/aaaa).', dataOk]
+};
+regras.nomeMilitar = regras.nome;
+regras.nomeMae = regras.nome;
+regras.agenciaPcpd = [v => v.replace(/\D/g, '').slice(0, 5), /^\d{5}$/, 'Agência com 5 dígitos, sem o dígito verificador.'];
+regras.numeroPcpd = [v => v.replace(/[^\d/]/g, '').slice(0, 7), /^\d{1,4}\/\d{2}$/, 'Número do PCPD: 012/26'];
+regras.email = [v => v.replace(/\s/g, ''), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i, 'E-mail inválido.'];
+regras.moto_placa = regras.auto_placa;
+regras.moto_ano = regras.auto_ano;
 
-  try {
-    btnSubmit.disabled = true;
-    btnSubmit.innerHTML = `<span class="animate-pulse">Gerando documentos...</span>`;
-
-    const getVal = (id) => document.getElementById(id)?.value.trim() || '';
-    const isChecked = (id) => document.getElementById(id)?.checked;
-    const marcar = (cond) => ({ SIM: cond ? 'X' : ' ', NAO: !cond ? 'X' : ' ' });
-
-    const isComplemento = isChecked('chk_is_complemento');
-    const possuiDep = isChecked('opt_dep_sim');
-    const dependentesAcompanham = isChecked('opt_acomp_sim');
-    const dependentes = possuiDep ? coletarDependentes() : [];
-
-    const optAuto = isChecked('chk_auto');
-    const optMoto = isChecked('chk_moto');
-
-    const payload = {
-      DATA_ATUAL: dataAtualMilitar(),
-      POSTO_GRAD: getVal('posto'),
-      NOME_COMPLETO: getVal('nome').toUpperCase(),
-      CPF: getVal('cpf'),
-      IDENTIDADE: getVal('idt'),
-      PREC_CP: getVal('preccp'),
-      TELEFONE: getVal('telefone'),
-      
-      OM_DESTINO: getVal('omDestino').toUpperCase(),
-      OM_ORIGEM: '5º BIAmv',
-      GUARNICAO: getVal('guarnicao').toUpperCase(),
-      ADT_DCEM: getVal('adtDcem'),
-      CIDADE_RESIDE: getVal('cidadeReside').toUpperCase(),
-      CIDADE_DESTINO: getVal('cidadeDestino').toUpperCase(),
-      DATA_DESLIGAMENTO: formatarDataMilitar(getVal('dataDesligamento')),
-      MOTIVO: getVal('motivo_complemento').toUpperCase(),
-
-      BANCO: getVal('banco'),
-      AGENCIA: getVal('agencia'),
-      CONTA_CORRENTE: getVal('conta'),
-
-      ...marcar(optAuto), ...{AUTO_SIM: marcar(optAuto).SIM, AUTO_NAO: marcar(optAuto).NAO},
-      ...marcar(optMoto), ...{MOTO_SIM: marcar(optMoto).SIM, MOTO_NAO: marcar(optMoto).NAO},
-      ...marcar(isChecked('chk_bagagem')), ...{BAG_SIM: marcar(isChecked('chk_bagagem')).SIM, BAG_NAO: marcar(isChecked('chk_bagagem')).NAO},
-      ...marcar(isChecked('chk_passagens')), ...{PASS_SIM: marcar(isChecked('chk_passagens')).SIM, PASS_NAO: marcar(isChecked('chk_passagens')).NAO},
-      ...marcar(isChecked('chk_ajuda')), ...{AJUDA_SIM: marcar(isChecked('chk_ajuda')).SIM, AJUDA_NAO: marcar(isChecked('chk_ajuda')).NAO},
-
-      MARC_DEP_SIM: possuiDep ? 'X' : ' ',
-      MARC_DEP_NAO: !possuiDep ? 'X' : ' ',
-      MARC_ACOMP_SIM: (possuiDep && dependentesAcompanham) ? 'X' : ' ',
-      MARC_ACOMP_NAO: (!possuiDep || !dependentesAcompanham) ? 'X' : ' ',
-      TEM_DEPENDENTES: possuiDep && dependentesAcompanham && dependentes.length > 0,
-      DEPENDENTES: dependentes,
-
-      TEM_VEICULO: Boolean(optAuto || optMoto),
-      TEM_AUTO: Boolean(optAuto),
-      TEM_MOTO: Boolean(optMoto),
-      AUTO_MODELO: optAuto ? getVal('auto_modelo') : '-', AUTO_COR: optAuto ? getVal('auto_cor') : '-',
-      AUTO_PLACA: optAuto ? getVal('auto_placa') : '-', AUTO_ANO: optAuto ? getVal('auto_ano') : '-',
-      MOTO_MODELO: optMoto ? getVal('moto_modelo') : '-', MOTO_COR: optMoto ? getVal('moto_cor') : '-',
-      MOTO_PLACA: optMoto ? getVal('moto_placa') : '-', MOTO_ANO: optMoto ? getVal('moto_ano') : '-'
-    };
-
-    if (!payload.POSTO_GRAD || !payload.NOME_COMPLETO) {
-      throw new Error("Por favor, preencha pelo menos o Posto/Graduação e o Nome Completo.");
-    }
-
-    const pastaDestinoDrive = `Movimentacao_${payload.NOME_COMPLETO.replace(/\s+/g, '_')}`;
-
-    // Nomes Exatos conforme a Imagem
-    const tplDiex = isComplemento ? '/templates/diex_movimentacao_complemento.docx' : '/templates/diex_movimentacao.docx';
-    const tplBar = isComplemento ? '/templates/nota_bar_movimentacao_complemento.docx' : '/templates/nota_bar_movimentacao.docx';
-    const tplOrd = isComplemento ? '/templates/ord_pagto_movimentacao_complemento.docx' : '/templates/ord_pagto_movimentacao.docx';
-    const nomeDoc = (tipo) => nomeArquivoDoc(tipo, 'MOVIMENTACAO', payload.POSTO_GRAD, payload.NOME_COMPLETO, isComplemento);
-
-    const blobDiex = await renderizarDocx(tplDiex, payload);
-    const nomeArquivoDiex = nomeDoc('DIEX');
-    
-    btnSubmit.innerHTML = `<span class="animate-pulse">Enviando para o Drive...</span>`;
-    const documentos = [
-      { nome: nomeArquivoDiex, blob: blobDiex },
-      { nome: nomeDoc('NOTA_BAR'), blob: await renderizarDocx(tplBar, payload) },
-      { nome: nomeDoc('ORD_PAGTO'), blob: await renderizarDocx(tplOrd, payload) },
-      gerarAvisoPdf({ titulo: 'Movimentação', posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO,
-        nome: nomeDoc('AVISO_CONCLUSAO').replace(/\.docx$/, '.pdf') })
-    ];
-    await enviarAoDrive(documentos, pastaDestinoDrive);
-    baixarArquivo(documentos[0]);
-
-    // Modal de confirmação
-    const modalSucesso = document.getElementById('modal-sucesso');
-    if (modalSucesso) {
-      modalSucesso.classList.remove('hidden');
-    } else {
-      alert("Documentos de Movimentação gerados e enviados para o Google Drive!");
-    }
-
-  } catch (err) {
-    alert(`Erro na geração: ${err.message}`);
-    console.error(err);
-  } finally {
-    if (btnSubmit) {
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = textoOriginal;
-    }
-  }
+function validar(el) {
+  const [, re, msg, extra] = regras[el.id];
+  const v = el.value.trim();
+  const visivel = el.offsetParent !== null;
+  el.setCustomValidity(!visivel || !v || (re.test(v.toUpperCase()) && (!extra || extra(v))) ? '' : msg);
 }
+
+for (const [id, [mascara]] of Object.entries(regras)) {
+  const el = document.getElementById(id);
+  if (!el) continue;
+  el.addEventListener('input', () => { if (mascara) el.value = mascara(el.value); validar(el); });
+}
+
+// Revalida antes do envio; dados de veículo são obrigatórios só quando o veículo está marcado
+document.querySelector('[type="submit"]')?.addEventListener('click', () => {
+  document.querySelectorAll('[id^="auto_"], [id^="moto_"]').forEach(el => { el.required = el.offsetParent !== null; });
+  Object.keys(regras).forEach(id => { const el = document.getElementById(id); if (el) validar(el); });
+});
