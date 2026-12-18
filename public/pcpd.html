@@ -75,7 +75,8 @@
           <h3 class="secao-titulo"><span class="secao-numero">2</span> Dados Bancários</h3>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class=""><label class="rotulo rotulo-obrigatorio" for="banco">Banco</label><input id="banco" required class="campo" type="text" placeholder="Ex: Banco do Brasil"></div>
-            <div class=""><label class="rotulo rotulo-obrigatorio" for="agencia">Agência</label><input id="agencia" required class="campo" type="text" inputmode="numeric" placeholder="0000-0"></div>
+            <div><label class="rotulo rotulo-obrigatorio" for="agenciaPcpd">Agência</label><input id="agenciaPcpd" required class="campo" type="text" inputmode="numeric" maxlength="5" placeholder="00000">
+            <p class="text-xs mt-1" style="color: var(--carvao-suave);">5 dígitos, <strong>sem o dígito verificador</strong>.</p></div>
             <div class=""><label class="rotulo rotulo-obrigatorio" for="conta">Conta</label><input id="conta" required class="campo" type="text" inputmode="numeric" placeholder="00000-0"></div>
           </div>
         </div>
@@ -100,6 +101,12 @@
           <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="alojado" value="SIM" required><span>SIM</span></label><label class="opcao-pilula"><input type="radio" name="alojado" value="NAO" required><span>NÃO</span></label><label class="opcao-pilula"><input type="radio" name="alojado" value="PARTE" required><span>EM PARTE DA VIAGEM</span></label></div></div>
           <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">O militar utilizará veículo</span>
           <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="veiculo" value="SIM" required><span>SIM</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="NAO" required><span>NÃO</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="PARTE" required><span>EM PARTE DA VIAGEM</span></label><label class="opcao-pilula"><input type="radio" name="veiculo" value="PROPRIO" required><span>VEÍCULO PRÓPRIO</span></label></div></div>
+          <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">Precisará de conexões</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="conexoes" value="SIM" required><span>SIM</span></label><label class="opcao-pilula"><input type="radio" name="conexoes" value="NAO" required><span>NÃO</span></label><label class="opcao-pilula"><input type="radio" name="conexoes" value="OFICIAL" required><span>COM VEÍCULO OFICIAL</span></label></div></div>
+          <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">Categoria do transporte</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="categoria" value="ROD" required><span>RODOVIÁRIO</span></label><label class="opcao-pilula"><input type="radio" name="categoria" value="AER" required><span>AÉREO</span></label><label class="opcao-pilula"><input type="radio" name="categoria" value="FER" required><span>FERROVIÁRIO</span></label><label class="opcao-pilula"><input type="radio" name="categoria" value="AQU" required><span>AQUAVIÁRIO</span></label></div></div>
+          <div class="mt-4"><span class="rotulo rotulo-obrigatorio mb-2">Bilhete de passagem</span>
+          <div class="flex flex-wrap gap-3"><label class="opcao-pilula"><input type="radio" name="bilhete" value="SIM" required><span>SIM</span></label><label class="opcao-pilula"><input type="radio" name="bilhete" value="NAO" required><span>NÃO</span></label></div></div>
           <div class="mt-4 sm:w-1/2"><label class="rotulo" for="valor">Valor total das diárias (R$)</label>
           <input id="valor" type="text" inputmode="numeric" placeholder="0,00" class="campo">
           <p id="dica-valor" class="text-xs mt-1" style="color: var(--carvao-suave);">Calculado automaticamente para militares, pelo posto, localidade e período.</p></div>
