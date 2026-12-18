@@ -117,8 +117,9 @@ export function formatarDataMilitar(valor) {
 export function dataCabecalho(data = new Date()) {
   return `${String(data.getDate()).padStart(2, '0')} ${MESES_ABREV[data.getMonth()]} ${data.getFullYear()}`;
 }
+/** Data de hoje nos documentos gerados: dd MÊS aaaa (ex.: 16 DEZ 2026) */
 export function dataAtualMilitar() {
-  return formatarDataMilitar(new Date());
+  return dataCabecalho();
 }
 
 /** Mês/ano de hoje no formato militar. Ex: OUT 26 */
