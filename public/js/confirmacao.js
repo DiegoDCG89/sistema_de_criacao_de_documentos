@@ -15,6 +15,7 @@ function coletarLinhas(form) {
     } else {
       rotulo = limpa(el.labels?.[0]?.textContent || el.parentElement?.querySelector('label')?.textContent || el.placeholder);
       valor = el.tagName === 'SELECT' ? limpa(el.selectedOptions[0]?.textContent) : el.value.trim();
+      if (el.type === 'date') valor = valor.split('-').reverse().join('/');
     }
     if (rotulo && valor) linhas.push([rotulo, valor]);
   });
