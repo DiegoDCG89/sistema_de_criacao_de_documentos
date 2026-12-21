@@ -75,6 +75,8 @@ async function processarEnvioPcpd(e) {
 
     const payload = {
       DATA_ATUAL: dataAtualMilitar(),
+      NUMERO_PCPD: $('numPcpd').value.trim() || '________',
+      COTISTA: $('cotista').value.trim().toUpperCase(),
       NOME_COMPLETO: $('nome').value.trim().toUpperCase(),
       POSTO_GRAD: posto,
       IDENTIDADE: $('idt').value.trim(),
@@ -108,8 +110,18 @@ async function processarEnvioPcpd(e) {
     };
 
     const nomeDoc = tipo => nomeArquivoDoc(tipo, '', payload.POSTO_GRAD, payload.NOME_COMPLETO);
+    const hora = h => (h ? h.replace(':', 'h') : '__h__');
+    // A Nota BAR traz data e hora em campos separados
+    const payloadNota = {
+      ...payload,
+      DATA_IDA: formatarDataMilitar($('dataIda').value), HORA_IDA: hora($('horaIda').value),
+      DATA_VOLTA: formatarDataMilitar($('dataVolta').value), HORA_VOLTA: hora($('horaVolta').value),
+      EMBARQUE: 'não há',
+      BILHETE: radio('bilhete') === 'SIM' ? 'Sim' : 'Não'
+    };
     const documentos = [
       { nome: nomeDoc('PCPD'), blob: await renderizarDocx('/templates/pcpd.docx', payload) },
+      { nome: nomeDoc('NOTA_BAR'), blob: await renderizarDocx('/templates/nota_bar_pcpd.docx', payloadNota) },
       gerarAvisoPdf({ titulo: 'PCPD', posto: payload.POSTO_GRAD, nomeCompleto: payload.NOME_COMPLETO,
         nome: nomeDoc('AVISO_CONCLUSAO').replace(/\.docx$/, '.pdf') })
     ];
