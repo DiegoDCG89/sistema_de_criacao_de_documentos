@@ -24,6 +24,7 @@ const regras = {
 };
 regras.nomeMilitar = regras.nome;
 regras.nomeMae = regras.nome;
+regras.numPcpd = [v => v.replace(/[^\d/]/g, '').slice(0, 9), /^\d{1,4}\/\d{4}$/, 'Número da PCPD: 57/2026'];
 regras.agenciaPcpd = [v => v.replace(/\D/g, '').slice(0, 5), /^\d{5}$/, 'Agência com 5 dígitos, sem o dígito verificador.'];
 regras.numeroPcpd = [v => v.replace(/[^\d/]/g, '').slice(0, 7), /^\d{1,4}\/\d{2}$/, 'Número do PCPD: 012/26'];
 regras.email = [v => v.replace(/\s/g, ''), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i, 'E-mail inválido.'];
